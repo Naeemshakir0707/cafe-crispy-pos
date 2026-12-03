@@ -12,13 +12,14 @@
         }
         body {
             background-color: #f0f2f5;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            padding-bottom: 40px;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding-bottom: 20px;
         }
         .top-bar {
             background: white;
-            border-bottom: 1px solid #dee2e6;
-            padding: 10px 15px;
+            border-bottom: 1px solid #ddd;
+            padding: 8px 12px;
             position: sticky;
             top: 0;
             z-index: 100;
@@ -37,10 +38,10 @@
             box-shadow: 0 6px 15px rgba(0,0,0,0.1);
         }
         .product-card:active {
-            transform: scale(0.97);
+            transform: scale(0.85);
         }
         .product-img {
-            height: 100px;
+            height: 80px;
             width: 100%;
             object-fit: cover;
             background-color: #f8f9fa;
@@ -49,8 +50,9 @@
             background: var(--primary);
             color: white;
             font-weight: 600;
-            font-size: 13px;
-            padding: 5px 0;
+            font-size: 12px;
+            padding: 4px 0;
+            text-align: center;
         }
         .category-btn {
             border-radius: 20px;
@@ -68,10 +70,10 @@
             border-color: var(--secondary) !important;
         }
         .qty-btn {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             padding: 0;
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1;
         }
         .customer-box {
@@ -223,7 +225,7 @@
                 <div class="col product-item" data-category="{{ product.category.id }}" data-name="{{ product.name|lower }}">
                     <div class="product-card h-100" onclick="addToCart('{{ product.id }}', '{{ product.name }}', {{ product.price }}, '{% if product.image %}{{ product.image.url }}{% endif %}')">
                         {% if product.image %}
-                            <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                            <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}" loading="lazy">
                         {% else %}
                             <div class="product-img d-flex align-items-center justify-content-center bg-light">
                                 <span style="font-size: 32px;">🍽️</span>
@@ -524,7 +526,7 @@
                         receiptWindow.print();
                     };
                 }
-                setTimeout(() => location.reload(), 800);
+                setTimeout(() => { location.reload();}, 600);
             } else {
                 alert('Error: ' + (data.message || 'Unknown error'));
                 resetButton(btn);
