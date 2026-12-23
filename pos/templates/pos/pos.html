@@ -462,8 +462,10 @@
 
     let isProcessing = false;
 
-    function completeSale(retryCount = 0) {
-        if (isProcessing && retryCount === 0) return;
+    function completeSale() {
+        if (isProcessing) {
+            return; // Prevent double click
+        }
 
         if (cart.length === 0) {
             alert('Cart is empty!');
@@ -480,12 +482,12 @@
 
         isProcessing = true;
 
-        const btn = document.querySelector('button[onclick="completeSale()"]') || 
-                    document.querySelector('button.btn-success.btn-lg');
-    
+        const btn = document.querySelector('button.btn-success.btn-lg') || 
+                    document.querySelector('button[onclick*="completeSale"]');
+
         if (btn) {
             btn.disabled = true;
-            btn.innerText = retryCount > 0 ? `Retrying... (${retryCount})` : 'Processing...';
+            btn.innerText = 'Processing...';
         }
 
         const discount = parseFloat(document.getElementById('discount-input').value) || 0;
@@ -512,6 +514,7 @@
         })
         .then(data => {
             if (data.success) {
+                // Clear cart and form
                 cart = [];
                 document.getElementById('discount-input').value = '';
                 document.getElementById('delivery-charge').value = '';
@@ -520,13 +523,16 @@
                 document.getElementById('customer-address').value = '';
                 updateCartDisplay();
 
+                // Open and print receipt
                 const receiptWindow = window.open('/receipt/' + data.invoice_no + '/', '_blank');
                 if (receiptWindow) {
                     receiptWindow.onload = function () {
                         receiptWindow.print();
                     };
                 }
-                setTimeout(() => { location.reload();}, 600);
+
+                // Reload after short delay
+                setTimeout(() => location.reload(), 700);
             } else {
                 alert('Error: ' + (data.message || 'Unknown error'));
                 resetButton(btn);
@@ -534,16 +540,6 @@
         })
         .catch(err => {
             console.error(err);
-
-            // Auto retry up to 2 times on "Failed to fetch"
-            if (retryCount < 2 && (err.message.includes('Failed to fetch') || err.message.includes('NetworkError'))) {
-                console.log('Retrying sale... attempt', retryCount + 1);
-                setTimeout(() => {
-                    completeSale(retryCount + 1);
-                }, 1500);   // wait 1.5 seconds before retry
-                return;
-            }
-
             alert('Something went wrong! Please try again.\n\nDetails: ' + err.message);
             resetButton(btn);
         });
